@@ -69,25 +69,25 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   // Seed database
-  seedDatabase().catch(console.error);
+  // seedDatabase().catch(console.error);
 
-  app.get(api.products.list.path, async (req, res) => {
-    const allProducts = await storage.getProducts();
-    res.json(allProducts);
-  });
+  // app.get(api.products.list.path, async (req, res) => {
+  //   const allProducts = await storage.getProducts();
+  //   res.json(allProducts);
+  // });
 
-  app.get(api.products.get.path, async (req, res) => {
-    const product = await storage.getProduct(Number(req.params.id));
-    if (!product) {
-      return res.status(404).json({ message: 'Product not found' });
-    }
-    res.json(product);
-  });
+  // app.get(api.products.get.path, async (req, res) => {
+  //   const product = await storage.getProduct(Number(req.params.id));
+  //   if (!product) {
+  //     return res.status(404).json({ message: 'Product not found' });
+  //   }
+  //   res.json(product);
+  // });
 
-  app.get(api.testimonials.list.path, async (req, res) => {
-    const allTestimonials = await storage.getTestimonials();
-    res.json(allTestimonials);
-  });
+  // app.get(api.testimonials.list.path, async (req, res) => {
+  //   const allTestimonials = await storage.getTestimonials();
+  //   res.json(allTestimonials);
+  // });
 
   return httpServer;
 }
