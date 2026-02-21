@@ -1,38 +1,34 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import { products, testimonials, type InsertProduct, type InsertTestimonial } from "@shared/schema";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getProducts(): Promise<any[]>;
+  getProduct(id: number): Promise<any | undefined>;
+  getTestimonials(): Promise<any[]>;
+  createProduct(product: InsertProduct): Promise<any>;
+  createTestimonial(testimonial: InsertTestimonial): Promise<any>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async getProducts() {
+    return await db.select().from(products);
   }
-
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getProduct(id: number) {
+    const [product] = await db.select().from(products).where(eq(products.id, id));
+    return product;
   }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async getTestimonials() {
+    return await db.select().from(testimonials);
   }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async createProduct(product: InsertProduct) {
+    const [newProduct] = await db.insert(products).values(product).returning();
+    return newProduct;
+  }
+  async createTestimonial(testimonial: InsertTestimonial) {
+    const [newTestimonial] = await db.insert(testimonials).values(testimonial).returning();
+    return newTestimonial;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
